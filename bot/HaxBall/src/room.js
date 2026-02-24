@@ -68,8 +68,8 @@ async function init() {
 async function getHBInit() {
   return new Promise((resolve, reject) => {
     if (BUILD === 'node') {
-      const HaxballJS = require('haxball.js');
-      HaxballJS.then(HBInit => resolve(HBInit)).catch(reject);
+      const HaxballJS = require('haxball.js').default;
+      HaxballJS().then(HBInit => resolve(HBInit)).catch(reject);
     } else {
       resolve(HBInit);
     }

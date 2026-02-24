@@ -1,22 +1,72 @@
 # HaxBilliards API
 
-[![Buildable](https://assets.buildable.dev/buildable-logos/powered-by-buildable.svg)](https://buildable.dev)
-
 [![ko-fi](https://www.ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/carleslc)
 
-Backend is created and hosted with the [Buildable](https://www.buildable.dev/) service.
+Backend API for HaxBilliards player statistics.
 
-Database is a NoSQL Database hosted in [Mongo Atlas](https://www.mongodb.com/atlas/database).
+Built with Node.js + Express, deployed on [Vercel](https://vercel.com/).
 
-## Environment Variables
+Database is a NoSQL Database hosted in [MongoDB Atlas](https://www.mongodb.com/atlas/database).
 
-You need to create in your host service the following environment variables:
+## Setup
 
-- `MONGODB_CONNECTION_KEY` the connection key to your database.
-- `API_SECRET` your API secret in `../.env` (you can generate it with your own strong password generator tool or generate it [here](https://www.grc.com/passwords.htm)).
-- `BASE_ELO` the starting value for the ELO score. Must be the same as in the `../src/settings.js` file `BASE_ELO` constant (`500` by default).
+### MongoDB Atlas
+
+1. Create a free [MongoDB Atlas](https://www.mongodb.com/atlas/database) cluster (M0 free tier)
+2. Create a database named `haxbilliards`
+3. Create two collections: `players` (production) and `players_test` (testing)
+4. Get the connection string (e.g. `mongodb+srv://user:password@cluster.mongodb.net/haxbilliards`)
+
+### Environment Variables
+
+Copy `.env.template` to `.env` and fill in the values:
+
+- `MONGODB_URI` — the MongoDB Atlas connection string.
+- `API_SECRET` — your API secret in `../.env` (you can generate it with your own strong password generator tool or generate it [here](https://www.grc.com/passwords.htm)).
+- `BASE_ELO` — the starting value for the ELO score. Must be the same as in the `../src/settings.js` file `BASE_ELO` constant (`500` by default).
+
+### Install
+
+```sh
+npm install
+```
+
+### Run locally
+
+```sh
+node api/index.js
+```
+
+Server starts at `http://localhost:3000`.
+
+### Deploy to Vercel
+
+```sh
+npx vercel
+```
+
+Set the environment variables in the Vercel dashboard or via CLI:
+
+```sh
+npx vercel env add MONGODB_URI
+npx vercel env add API_SECRET
+npx vercel env add BASE_ELO
+```
+
+After deployment, copy the Vercel project URL (e.g. `https://haxbilliards-api.vercel.app`) and set it as `API_BASE_URL` in the bot's `../.env` file.
 
 ## API
+
+### Environments
+
+All endpoints use a path prefix to select the environment:
+
+| Environment | Path prefix | Collection |
+|-------------|-------------|------------|
+| Production  | `/api/live/` | `players` |
+| Testing     | `/api/test/` | `players_test` |
+
+The frontend automatically selects the environment based on the `PRODUCTION` flag in `settings.js` (`live` for production builds, `test` for development builds).
 
 ### Authorization
 
@@ -43,13 +93,11 @@ Get a single player statistics from players collection.
 
 #### Request
 
-**`GET`** `https://api.buildable.dev/flow/v1/call/live/get-player-005eb6db18/PLAYER_AUTH`
+**`GET`** `/api/:env/player/PLAYER_AUTH`
 
-Replace the API URL with your own backend URL.
+Replace `:env` with `live` or `test` and `PLAYER_AUTH` with the player public auth.
 
-Replace `PLAYER_AUTH` with the player public auth.
-
-Example: `https://api.buildable.dev/flow/v1/call/live/get-player-005eb6db18/vI7tm0KUTB-rwz5nPorf47_ZTUarz8kX4EMC-a0RmbU`
+Example: `/api/live/player/vI7tm0KUTB-rwz5nPorf47_ZTUarz8kX4EMC-a0RmbU`
 
 #### Response
 
@@ -57,7 +105,7 @@ Example: `https://api.buildable.dev/flow/v1/call/live/get-player-005eb6db18/vI7t
   <summary><code>200 OK</code></summary>
 
   Successful response.
-  
+
   ```json
   {
     "data": {
@@ -96,13 +144,25 @@ Example: `https://api.buildable.dev/flow/v1/call/live/get-player-005eb6db18/vI7t
   ```
 </details>
 
+<details>
+  <summary><code>404 Not Found</code></summary>
+
+  If the player does not exist yet.
+
+  ```json
+  {
+    "error": "Player not found"
+  }
+  ```
+</details>
+
 ### Update players statistics
 
 Create and increment statistics for several players.
 
 #### Request
 
-**`POST`** `https://api.buildable.dev/flow/v1/call/live/add-players-statistics-5315a377f8/`
+**`POST`** `/api/:env/players/statistics`
 
 **Body**
 
@@ -130,22 +190,8 @@ Either an object with `PLAYER_AUTH` keys and some numeric statistic values to in
       "winsFinished": ...
     },
     "PLAYER_AUTH 2": {
-      "balls": ...,
-      "blackBalls": ...,
-      "elo": ...,
-      "fouls": ...,
-      "games": ...,
-      "gamesAbandoned": ...,
-      "gamesFinished": ...,
-      "misses": ...,
-      "score": ...,
-      "shots": ...,
-      "timePlayed": ...,
-      "whiteBalls": ...,
-      "wins": ...,
-      "winsFinished": ...
-    },
-    ...
+      ...
+    }
   }
   ```
 </details>
@@ -159,16 +205,14 @@ Or an object with `inc` key mapping to `PLAYER_AUTH` keys and statistics values 
   {
     "set": {
       "vI7tm0KUTB-rwz5nPorf47_ZTUarz8kX4EMC-a0RmbU": {
-        "name": "kslar"
-      },
-      "WpeZMpUIEIbY3zOWwIfYXeG1_KdwDtEBBypHz-t_10I": {
-        "name": "**** ****"
-      },
-      "anv8dlRES-lG0V3nHBys4r65JoOzq51c0hQ2826CNQ8": {
-        "name": "******"
-      },
-      "JRYaXrqMerNS3m6bhfX2IvzWE1_YG20oIyV4qsdCpYY": {
-        "name": "**** ***"
+        "name": "kslar",
+        "losses": 2,
+        "precisionHit": 0.85,
+        "precisionScore": 0.25,
+        "winRate": 0.76,
+        "winRateFinished": 0.7,
+        "abandonRate": 0.06,
+        "averageScore": 10
       }
     },
     "inc": {
@@ -187,59 +231,15 @@ Or an object with `inc` key mapping to `PLAYER_AUTH` keys and statistics values 
         "score": 5,
         "elo": 0,
         "timePlayed": 1275
-      },
-      "WpeZMpUIEIbY3zOWwIfYXeG1_KdwDtEBBypHz-t_10I": {
-        "shots": 26,
-        "misses": 2,
-        "fouls": 1,
-        "games": 1,
-        "gamesAbandoned": 0,
-        "gamesFinished": 1,
-        "wins": 1,
-        "winsFinished": 1,
-        "balls": 6,
-        "whiteBalls": 3,
-        "blackBalls": 0,
-        "score": 15,
-        "elo": 0,
-        "timePlayed": 1276
-      },
-      "anv8dlRES-lG0V3nHBys4r65JoOzq51c0hQ2826CNQ8": {
-        "shots": 1,
-        "misses": 1,
-        "fouls": 0,
-        "games": 1,
-        "gamesAbandoned": 0,
-        "gamesFinished": 1,
-        "wins": 0,
-        "winsFinished": 0,
-        "balls": 0,
-        "whiteBalls": 0,
-        "blackBalls": 0,
-        "score": 5,
-        "elo": 0,
-        "timePlayed": 76
-      },
-      "JRYaXrqMerNS3m6bhfX2IvzWE1_YG20oIyV4qsdCpYY": {
-        "shots": 1,
-        "misses": 0,
-        "fouls": 0,
-        "games": 1,
-        "gamesAbandoned": 0,
-        "gamesFinished": 1,
-        "wins": 1,
-        "winsFinished": 1,
-        "balls": 2,
-        "whiteBalls": 0,
-        "blackBalls": 1,
-        "score": 14,
-        "elo": 0,
-        "timePlayed": 68
       }
     }
   }
   ```
 </details>
+
+The `inc` values are **increments** (added to the current value). The `set` values **replace** the current value.
+
+`updatedAt` is always set automatically. On new player creation, `createdAt` and default `elo` (BASE_ELO) are set automatically.
 
 #### Response
 
@@ -259,6 +259,7 @@ Or an object with `inc` key mapping to `PLAYER_AUTH` keys and statistics values 
         "inserted": false,
         "updated": true,
         "player": {
+          "_id": "vI7tm0KUTB-rwz5nPorf47_ZTUarz8kX4EMC-a0RmbU",
           "balls": 96,
           "blackBalls": 7,
           "createdAt": 1657237234024,
@@ -276,75 +277,6 @@ Or an object with `inc` key mapping to `PLAYER_AUTH` keys and statistics values 
           "whiteBalls": 16,
           "wins": 18,
           "winsFinished": 9
-        }
-      },
-      "WpeZMpUIEIbY3zOWwIfYXeG1_KdwDtEBBypHz-t_10I": {
-        "inserted": false,
-        "updated": true,
-        "player": {
-          "balls": 14,
-          "blackBalls": 1,
-          "createdAt": 1657333362782,
-          "elo": 500,
-          "fouls": 8,
-          "games": 5,
-          "gamesAbandoned": 0,
-          "gamesFinished": 4,
-          "misses": 12,
-          "name": "**** ****",
-          "score": 52,
-          "shots": 84,
-          "timePlayed": 5053,
-          "updatedAt": 1657420974048,
-          "whiteBalls": 7,
-          "wins": 5,
-          "winsFinished": 4
-        }
-      },
-      "anv8dlRES-lG0V3nHBys4r65JoOzq51c0hQ2826CNQ8": {
-        "inserted": false,
-        "updated": true,
-        "player": {
-          "balls": 11,
-          "blackBalls": 0,
-          "createdAt": 1657239464043,
-          "elo": 500,
-          "fouls": 1,
-          "games": 4,
-          "gamesAbandoned": 0,
-          "gamesFinished": 4,
-          "misses": 2,
-          "name": "******",
-          "score": 40,
-          "shots": 42,
-          "timePlayed": 2460,
-          "updatedAt": 1657420974048,
-          "whiteBalls": 1,
-          "wins": 2,
-          "winsFinished": 2
-        }
-      },
-      "JRYaXrqMerNS3m6bhfX2IvzWE1_YG20oIyV4qsdCpYY": {
-        "inserted": false,
-        "updated": true,
-        "player": {
-          "balls": 12,
-          "blackBalls": 2,
-          "createdAt": 1657247182057,
-          "elo": 500,
-          "fouls": 4,
-          "games": 5,
-          "gamesAbandoned": 2,
-          "gamesFinished": 3,
-          "misses": 2,
-          "name": "**** ***",
-          "score": 39,
-          "shots": 48,
-          "timePlayed": 3048,
-          "updatedAt": 1657420974048,
-          "whiteBalls": 1,
-          "wins": 3,
-          "winsFinished": 3
         }
       }
     }
@@ -372,6 +304,66 @@ Or an object with `inc` key mapping to `PLAYER_AUTH` keys and statistics values 
   ```json
   {
     "error": "Cannot set default ELO for player PLAYER_AUTH"
+  }
+  ```
+</details>
+
+### Top players
+
+Get the top players sorted by a statistic field.
+
+#### Request
+
+**`GET`** `/api/:env/top?sort=elo,score&limit=10`
+
+**Query Parameters**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `sort` | string | `elo,score` | Comma-separated statistic field names to sort by (descending) |
+| `limit` | integer | `10` | Maximum number of players to return (1-100) |
+
+Available sort fields: `elo`, `score`, `wins`, `games`, `balls`, `shots`, `timePlayed`, `gamesFinished`, `winsFinished`, `winRate`, `precisionHit`, `precisionScore`, etc.
+
+#### Response
+
+<details>
+  <summary><code>200 OK</code></summary>
+
+  Successful response.
+
+  ```json
+  {
+    "data": {
+      "top": 3,
+      "sort": "elo,score",
+      "players": [
+        {
+          "name": "kslar",
+          "balls": 96,
+          "blackBalls": 7,
+          "elo": 550,
+          "fouls": 24,
+          "games": 25,
+          "gamesAbandoned": 1,
+          "gamesFinished": 15,
+          "misses": 16,
+          "score": 239,
+          "shots": 386,
+          "timePlayed": 22758,
+          "whiteBalls": 16,
+          "wins": 18,
+          "winsFinished": 9,
+          "winRate": 0.72,
+          "precisionHit": 0.96,
+          "precisionScore": 0.25,
+          "losses": 6,
+          "createdAt": 1657237234024,
+          "updatedAt": 1657420974048
+        },
+        ...
+      ]
+    }
   }
   ```
 </details>

@@ -159,11 +159,12 @@ docker rm haxball-billiards --force
 
 This bot uses a backend API to get and store statistics (commands `!stats`, `!me` & `!game`).
 
-An `API_SECRET` is required to authenticate the client.
+Copy the file `.env.template` and rename it to `.env`, then set the following variables:
 
-If you have an `API_SECRET` copy the file `.env.template` and rename it to `.env` then set your `API_SECRET` there.
+- `API_BASE_URL` — the base URL of the backend API (e.g. `https://haxbilliards-api.vercel.app`).
+- `API_SECRET` — your API secret to authenticate requests to the backend.
 
-The `grunt` tasks will replace accordingly the `$API_SECRET` variable in the `src/settings.js` file.
+The `grunt` tasks will replace the `$API_BASE_URL` and `$API_SECRET` placeholders in `src/settings.js`.
 
 If you have your own host you will need to host the backend on your own to get it working.
 

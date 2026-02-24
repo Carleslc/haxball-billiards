@@ -1,0 +1,14 @@
+{
+  "name": "haxbilliards-api",
+  "version": "1.0.0",
+  "description": "HaxBilliards Backend API",
+  "author": "Carleslc",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.16.0"
+  }
+}

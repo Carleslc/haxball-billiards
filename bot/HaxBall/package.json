@@ -11,11 +11,11 @@
   },
 
   "dependencies": {
-    "haxball.js": "^2.0.2"
+    "haxball.js": "^4.0.2"
   },
   "devDependencies": {
-    "dotenv": "^16.0.1",
-    "grunt": "^1.5.3",
+    "dotenv": "^17.3.1",
+    "grunt": "^1.6.1",
     "grunt-contrib-clean": "^2.0.1",
     "grunt-contrib-concat": "^2.1.0",
     "grunt-contrib-uglify-es": "^3.3.0",
