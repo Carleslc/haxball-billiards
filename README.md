@@ -19,7 +19,7 @@ Default movement is slow for precision.
 
 - 𓀙 One shot each player
 - 🔴🔵 Score the balls with the same color as your player
-- 🏵 If you score you shot again
+- 🏵 If you score you shoot again
 - 🎱 Scoring black must be the last one or you lose
 - ⚪️ Scoring white is _foul_ ❌
 
@@ -35,8 +35,8 @@ These are standard billiard rules you can apply in HaxBall too if desired.
 
 - 🌀 Foul when you do not touch any ball of your team
 - 🔘❔ Foul when you touch first a ball of opponent's team or the black ball when you shouldn't
-- 〰️❕ Foul if you shot the ball when balls are still moving
-- ⚪️➡️ After scoring the white ball you must shot to the right, from the 1/4 left part of the table (kickoff / kitchen area)
+- 〰️❕ Foul if you shoot the ball when balls are still moving
+- ⚪️➡️ After scoring the white ball you must shoot to the right, from the 1/4 left part of the table (kickoff / kitchen area)
 - ⚪️⚫️❗️ You lose if you score both black and white balls in the same shot
 
 ### Opposite Rules
