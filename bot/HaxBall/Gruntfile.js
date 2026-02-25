@@ -11,6 +11,7 @@ module.exports = function(grunt) {
   const minified = 'output/<%= pkg.name %>.min.js';
 
   const replaceApiSecret = replacement('API_SECRET', process.env['API_SECRET']);
+  const replaceApiBaseUrl = replacement('API_BASE_URL', process.env['API_BASE_URL']);
 
   // Project configuration
   grunt.initConfig({
@@ -46,7 +47,8 @@ module.exports = function(grunt) {
             replacement('ENV', 'dev'),
             replacement('BUILD', 'headless'),
             replacement('TOKEN', process.env['TOKEN']),
-            replaceApiSecret
+            replaceApiSecret,
+            replaceApiBaseUrl
           ],
         },
       },
@@ -58,7 +60,8 @@ module.exports = function(grunt) {
             replacement('ENV', 'dev'),
             replacement('BUILD', 'node'),
             replacement('TOKEN', process.env['TOKEN']),
-            replaceApiSecret
+            replaceApiSecret,
+            replaceApiBaseUrl
           ],
         },
       },
@@ -69,7 +72,8 @@ module.exports = function(grunt) {
           replacements: [
             replacement('ENV', 'prod'),
             replacement('BUILD', 'node'),
-            replaceApiSecret
+            replaceApiSecret,
+            replaceApiBaseUrl
           ],
         },
       },

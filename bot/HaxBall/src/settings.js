@@ -73,11 +73,12 @@ for (let i = 1; i <= MAX_PLAYER_STRENGTH; i++) {
 
 const BASE_ELO = 500; // starting value for the ELO score. Must be the same in the backend API environment variable BASE_ELO
 
+const API_BASE_URL = '$API_BASE_URL'; // $API_BASE_URL set in .env, do not modify this constant
 const API_ENV = PRODUCTION ? 'live' : 'test';
 
-const GET_PLAYER_URL = `https://api.buildable.dev/flow/v1/call/${API_ENV}/get-player-005eb6db18/`;
-const UPDATE_PLAYERS_STATISTICS_URL = `https://api.buildable.dev/flow/v1/call/${API_ENV}/add-players-statistics-5315a377f8/`;
-const GET_TOP_URL = `https://api.buildable.dev/flow/v1/call/${API_ENV}/top-players-b7b1083a4b`;
+const GET_PLAYER_URL = `${API_BASE_URL}/api/${API_ENV}/player/`;
+const UPDATE_PLAYERS_STATISTICS_URL = `${API_BASE_URL}/api/${API_ENV}/players/statistics`;
+const GET_TOP_URL = `${API_BASE_URL}/api/${API_ENV}/top`;
 
 const DRINKS = {
   water: ["🧊💧 There you go, a glass of fresh water.", "💧🥤 You are thirsty, I see!", "💧 Yeah, a cup of water is the best for a good billiards game.", "💧 Yes! You have to be hydrated for a billiards match."],
